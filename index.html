@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPÉRATION 2027 — TERMINAL D'ACCÈS</title>
+  <style>
+    :root {
+      --bg: #070707;
+      --panel: #111111;
+      --border: #2a2a2a;
+      --text: #f2f2f2;
+      --muted: #8a8a8a;
+      --red: #e61919;
+      --red-dark: #4a0909;
+      --ok: #2ecc71;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Courier New", Courier, monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Effet scanline léger */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.02),
+        rgba(255, 255, 255, 0.02) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 28px 22px;
+      box-shadow: 0 0 30px rgba(230, 25, 25, 0.08);
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--red);
+      border: 1px solid var(--red);
+      padding: 4px 10px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 22px;
+      letter-spacing: 4px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    select, button {
+      width: 100%;
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 15px;
+      border: 1px solid var(--border);
+      background: #0c0c0c;
+      color: var(--text);
+      outline: none;
+      border-radius: 2px;
+    }
+
+    select:focus {
+      border-color: var(--red);
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      letter-spacing: 1px;
+      margin-top: 16px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .btn-wa {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: var(--red);
+      color: #fff;
+      padding: 13px 14px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-top: 16px;
+      font-size: 13px;
+    }
+
+    .result {
+      display: none;
+    }
+
+    .status-box {
+      padding: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .status-box.resistant {
+      border-color: var(--ok);
+      background: rgba(46, 204, 113, 0.06);
+    }
+
+    .status-box.traitor {
+      border-color: var(--red);
+      background: rgba(230, 25, 25, 0.1);
+    }
+
+    .status-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .status-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-top: 6px;
+    }
+
+    .status-box.resistant .status-title {
+      color: var(--ok);
+    }
+
+    .status-box.traitor .status-title {
+      color: var(--red);
+    }
+
+    .codes-box {
+      border: 1px solid var(--border);
+      background: #0a0a0a;
+      padding: 16px;
+    }
+
+    .codes-title {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .code-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed #222;
+      font-size: 14px;
+    }
+
+    .code-row:last-child {
+      border-bottom: none;
+    }
+
+    .code-word {
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 1.5px;
+    }
+
+    .directive {
+      font-size: 12px;
+      line-height: 1.6;
+      color: #d0d0d0;
+      margin-top: 14px;
+      padding: 12px;
+      border-left: 2px solid var(--red);
+      background: rgba(230, 25, 25, 0.05);
+    }
+
+    .warning {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 14px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">Cellule Centrale // 2027</div>
+      <h1>OPÉRATION 2027</h1>
+      <div class="subtitle">Terminal de distribution crypté</div>
+    </div>
+
+    <!-- ÉCRAN DE SÉLECTION -->
+    <div id="setup-view">
+      <div class="field">
+        <label for="playerCount">Nombre de participants ce soir</label>
+        <select id="playerCount" onchange="updatePlayerNumbers()">
+          <option value="8">8 joueurs</option>
+          <option value="9">9 joueurs</option>
+          <option value="10" selected>10 joueurs</option>
+          <option value="11">11 joueurs</option>
+          <option value="12">12 joueurs</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="playerNum">Votre numéro d'agent</label>
+        <select id="playerNum"></select>
+      </div>
+
+      <button class="btn-primary" onclick="revealRole()">Déchiffrer mon accès</button>
+      <p class="warning">Consultez votre écran à l'abri des regards. Ne révélez jamais votre statut.</p>
+    </div>
+
+    <!-- ÉCRAN RÉSULTAT -->
+    <div id="result-view" class="result">
+      <div id="status-box" class="status-box">
+        <div class="status-label">Statut vérifié</div>
+        <div id="status-title" class="status-title"></div>
+      </div>
+
+      <div class="codes-box">
+        <div class="codes-title">Codes de validation (Undercover)</div>
+        <div class="code-row"><span>Énigme 1</span><span id="c1" class="code-word"></span></div>
+        <div class="code-row"><span>Énigme 2</span><span id="c2" class="code-word"></span></div>
+        <div class="code-row"><span>Énigme 3</span><span id="c3" class="code-word"></span></div>
+      </div>
+
+      <div id="directive-box" class="directive"></div>
+      <a id="wa-link" class="btn-wa" target="_blank" rel="noopener" style="display:none;">
+        Rejoindre le canal des agents IA
+      </a>
+
+      <button class="btn-secondary" onclick="resetView()">Masquer mon écran</button>
+    </div>
+  </div>
+
+  <script>
+    // Répartition des agents reprogrammés selon le nombre de joueurs
+    const _DATA = "eyJtIjp7IjgiOlszLDddLCI5IjpbMiw1LDldLCIxMCI6WzEsNCw4XSwiMTEiOlsyLDcsMTBdLCIxMiI6WzMsNiwxMV19fQ==";
+
+    // Lien du canal sécurisé des agents IA (Hack.chat)
+    const WA_URL = "https://hack.chat/?collapse2027";
+
+    // Banque de paires [Résistant, Agent IA] encodées pour éviter tout spoiler en lisant le code
+    const _PAIRS = [
+      // Énigme 1
+      [
+        ["HORLOGE", "CHRONO"],
+        ["SERVEUR", "ROUTEUR"],
+        ["CRYPTAGE", "MOT DE PASSE"],
+        ["CLAVIER", "SOURIS"],
+        ["ANTENNE", "SATELLITE"]
+      ],
+      // Énigme 2
+      [
+        ["MINUIT", "NUIT"],
+        ["OMBRE", "ÉCLIPSE"],
+        ["BUNKER", "COFFRE"],
+        ["SIGNAL", "FREQUENCE"],
+        ["CARTE", "BOUSSOLE"]
+      ],
+      // Énigme 3
+      [
+        ["CHAMPAGNE", "MOUSSEUX"],
+        ["FEU D'ARTIFICE", "ÉTINCELLES"],
+        ["CONFETTI", "SERPENTIN"],
+        ["REVEILLON", "BANQUET"],
+        ["MINUIT", "AUBE"]
+      ]
+    ];
+
+    function decodePayload() {
+      return JSON.parse(atob(_DATA));
+    }
+
+    function getDailyCodes() {
+      // Graine fixe basée sur la date du jour (ex: 20261231) : mêmes mots pour tous les téléphones
+      const now = new Date();
+      const seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+
+      const r = [];
+      const t = [];
+      for (let i = 0; i < 3; i++) {
+        const pool = _PAIRS[i];
+        const idx = (seed + i * 13) % pool.length;
+        r.push(pool[idx][0]);
+        t.push(pool[idx][1]);
+      }
+      return { r, t };
+    }
+
+    function updatePlayerNumbers() {
+      const count = parseInt(document.getElementById("playerCount").value, 10);
+      const numSelect = document.getElementById("playerNum");
+      numSelect.innerHTML = "";
+      for (let i = 1; i <= count; i++) {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = "Agent n°" + i;
+        numSelect.appendChild(opt);
+      }
+    }
+
+    function revealRole() {
+      const data = decodePayload();
+      const codes = getDailyCodes();
+      const count = document.getElementById("playerCount").value;
+      const num = parseInt(document.getElementById("playerNum").value, 10);
+      const traitors = data.m[count] || [];
+      const isTraitor = traitors.includes(num);
+
+      const statusBox = document.getElementById("status-box");
+      const statusTitle = document.getElementById("status-title");
+      const directiveBox = document.getElementById("directive-box");
+      const waLink = document.getElementById("wa-link");
+
+      if (isTraitor) {
+        statusBox.className = "status-box traitor";
+        statusTitle.textContent = "REPROGRAMMÉ — AGENT IA";
+        document.getElementById("c1").textContent = codes.t[0];
+        document.getElementById("c2").textContent = codes.t[1];
+        document.getElementById("c3").textContent = codes.t[2];
+        directiveBox.innerHTML =
+          "Rejoins le canal sécurisé pour retrouver les autres agents IA. " +
+          "Ton code source se trouve dans la description du groupe.<br><br>" +
+          "<strong>Rappel :</strong> si tu es démasqué, ta connexion est coupée et tu ne révèles rien sur les autres.";
+        waLink.href = WA_URL;
+        waLink.style.display = "block";
+      } else {
+        statusBox.className = "status-box resistant";
+        statusTitle.textContent = "RÉSISTANT — SIGNAL INTACT";
+        document.getElementById("c1").textContent = codes.r[0];
+        document.getElementById("c2").textContent = codes.r[1];
+        document.getElementById("c3").textContent = codes.r[2];
+        directiveBox.textContent =
+          "Mission : démasque les agents reprogrammés lors des votes d'entrée " +
+          "et résous les 3 énigmes pour lancer le décompte de minuit.";
+        waLink.style.display = "none";
+      }
+
+      document.getElementById("setup-view").style.display = "none";
+      document.getElementById("result-view").style.display = "block";
+    }
+
+    function resetView() {
+      document.getElementById("result-view").style.display = "none";
+      document.getElementById("setup-view").style.display = "block";
+    }
+
+    updatePlayerNumbers();
+  </script>
+</body>
+</html>
